@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pythagorasverkstan – Pythagoras sats och likformighet</title>
+  <meta name="description" content="Bygg kvadrater på triangelns sidor och se att a² + b² = c². Räkna ut sidor, avstånd på kartan, stegar, tv-skärmar och skuggor. Matematik åk 7–9.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#1f5a7a">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Pythagorasverkstan</h1>
+      <p class="lead">Rätvinkliga trianglar finns överallt – i hörn, på kartor, i stegar och skärmar. Bygg, mät och räkna.</p>
+      <div class="stations">
+        <button class="station" data-go="kv" type="button"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="22" width="12" height="12" fill="#8ab8d8"/><rect x="16" y="6" width="16" height="16" fill="#9fd0b0"/><polygon points="16,22 16,34 32,22" fill="#fff" stroke="#1b2a3a" stroke-width="2"/></svg><b>Kvadraterna</b><small>bygg a² + b² = c² och se varför</small><i id="star-kv"></i></button>
+        <button class="station" data-go="ss" type="button"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><polygon points="6,34 34,34 6,8" fill="#fff" stroke="#1b2a3a" stroke-width="2.5"/><text x="22" y="20" font-size="13" font-weight="700" fill="#d2622a">x</text></svg><b>Saknad sida</b><small>räkna ut hypotenusan eller en katet</small><i id="star-ss"></i></button>
+        <button class="station" data-go="rv" type="button"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="8" width="24" height="16" rx="3" fill="#fff" stroke="#1b2a3a" stroke-width="2"/><rect x="12" y="18" width="24" height="16" rx="3" fill="#f3c9a8" stroke="#1b2a3a" stroke-width="2"/></svg><b>Rätvinklig?</b><small>sortera trianglar med räkning, inte ögonmått</small><i id="star-rv"></i></button>
+        <button class="station" data-go="ka" type="button"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 4h32v32H4z" fill="#eef5e8"/><path d="M4 14h32M4 24h32M14 4v32M24 4v32" stroke="#0002"/><path d="M9 31L31 9" stroke="#d2622a" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="9" cy="31" r="3.5" fill="#1f5a7a"/><circle cx="31" cy="9" r="3.5" fill="#1f5a7a"/></svg><b>Kartan</b><small>fågelvägen och kartans skala</small><i id="star-ka"></i></button>
+        <button class="station" data-go="va" type="button"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="4" width="6" height="32" fill="#c98f6b"/><path d="M9 7L30 35" stroke="#1b2a3a" stroke-width="3"/><path d="M3 36h34" stroke="#1b2a3a" stroke-width="2"/></svg><b>Stege och skärm</b><small>Pythagoras i vardagen</small><i id="star-va"></i></button>
+        <button class="station" data-go="sk" type="button"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 34V24M26 34V8" stroke="#1b2a3a" stroke-width="3"/><path d="M8 24L16 34M26 8L38 34" stroke="#d2622a" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M8 34h8M26 34h12" stroke="#555" stroke-width="3"/></svg><b>Skuggorna</b><small>likformighet och skalfaktor</small><i id="star-sk"></i></button>
+        <button class="station" data-go="quiz" type="button"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="4" width="26" height="32" rx="4" fill="#fff" stroke="#1b2a3a" stroke-width="2"/><path d="M12 14l3 3 5-6M12 26l3 3 5-6" stroke="#2a8a68" stroke-width="2.5" fill="none"/><path d="M23 15h6M23 27h6" stroke="#1b2a3a" stroke-width="2"/></svg><b>Quiz</b><small>åtta blandade frågor</small><i id="star-quiz"></i></button>
+      </div>
+      <div class="row"><button class="secondary" type="button" data-go="info">För läraren</button></div>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten.</p>
+    </section>
+
+    <!-- Station 1: build squares on the sides -->
+    <section class="screen" id="kv" hidden>
+      <h2>Kvadraterna <span class="count" id="kv-count"></span></h2>
+      <div class="play" id="kv-play">
+        <div class="stage"><svg id="kv-svg" viewBox="-5.6 -10.6 16.2 16.2" role="img" aria-label="En rätvinklig triangel med kvadrater på varje sida. Dra de orangea punkterna för att ändra kateterna."></svg></div>
+        <div class="side">
+          <p class="question" id="kv-q"></p>
+          <p class="readout" id="kv-read" aria-live="polite"></p>
+          <div class="row"><button class="primary" id="kv-check" type="button">Kontrollera</button><button class="secondary" id="kv-why" type="button">Varför stämmer det?</button></div>
+          <p class="feedback" id="kv-fb" aria-live="assertive"></p>
+          <button class="primary next" id="kv-next" type="button" hidden>Nästa uppgift</button>
+        </div>
+      </div>
+      <div class="proof" id="kv-proof" hidden>
+        <div class="stage"><svg id="kv-proof-svg" viewBox="-0.3 -0.3 5.6 5.6" role="img" aria-label="Fyra likadana trianglar i en kvadrat med sidan a plus b"></svg></div>
+        <div class="side">
+          <p class="question">Ett bevis med fyra trianglar</p>
+          <p class="task">Fyra likadana rätvinkliga trianglar ligger i en kvadrat med sidan a + b. Dra reglaget och flytta dem.</p>
+          <label class="slider"><span>Flytta trianglarna</span><input type="range" id="kv-proof-t" min="0" max="100" value="0" aria-label="Flytta trianglarna"></label>
+          <p class="task" id="kv-proof-text"></p>
+          <button class="secondary" id="kv-proof-close" type="button">Tillbaka till uppgiften</button>
+        </div>
+      </div>
+      <div class="end" id="kv-end"></div>
+    </section>
+
+    <!-- Station 2: the missing side -->
+    <section class="screen" id="ss" hidden>
+      <h2>Saknad sida <span class="count" id="ss-count"></span></h2>
+      <div class="play" id="ss-play">
+        <div class="stage"><svg id="ss-svg" viewBox="0 0 100 66" role="img" aria-label="En rätvinklig triangel"></svg></div>
+        <div class="side">
+          <p class="question" id="ss-q"></p>
+          <div id="ss-kp"></div>
+          <p class="feedback" id="ss-fb" aria-live="assertive"></p>
+          <button class="primary next" id="ss-next" type="button" hidden>Nästa uppgift</button>
+        </div>
+      </div>
+      <div class="end" id="ss-end"></div>
+    </section>
+
+    <!-- Station 3: right-angled or not? Sort cards -->
+    <section class="screen" id="rv" hidden>
+      <h2>Rätvinklig? <span class="count" id="rv-count"></span></h2>
+      <div class="play" id="rv-play">
+        <div class="sortarea">
+          <div class="cardslot"><div class="tcard" id="rv-card"></div></div>
+          <div class="bins">
+            <button class="bin" id="rv-yes" type="button" aria-label="Rätvinklig"><b>✔ Rätvinklig</b><small id="rv-yes-n"></small></button>
+            <button class="bin" id="rv-no" type="button" aria-label="Inte rätvinklig"><b>✘ Inte rätvinklig</b><small id="rv-no-n"></small></button>
+          </div>
+        </div>
+        <div class="side">
+          <p class="task" id="rv-q">Dra kortet till rätt låda, eller tryck på lådan. Räkna – lita inte på ögat.</p>
+          <p class="feedback" id="rv-fb" aria-live="assertive"></p>
+          <button class="primary next" id="rv-next" type="button" hidden>Nästa kort</button>
+        </div>
+      </div>
+      <div class="end" id="rv-end"></div>
+    </section>
+
+    <!-- Station 4: distance on a map -->
+    <section class="screen" id="ka" hidden>
+      <h2>Kartan <span class="count" id="ka-count"></span></h2>
+      <div class="play" id="ka-play">
+        <div class="stage"><svg id="ka-svg" viewBox="-0.6 -0.6 11.2 8.2" role="img" aria-label="En karta med rutor och två platser"></svg></div>
+        <div class="side">
+          <p class="question" id="ka-q"></p>
+          <div id="ka-kp"></div>
+          <p class="feedback" id="ka-fb" aria-live="assertive"></p>
+          <button class="primary next" id="ka-next" type="button" hidden>Nästa uppgift</button>
+        </div>
+      </div>
+      <div class="end" id="ka-end"></div>
+    </section>
+
+    <!-- Station 5: everyday problems -->
+    <section class="screen" id="va" hidden>
+      <h2>Stege och skärm <span class="count" id="va-count"></span></h2>
+      <div class="play" id="va-play">
+        <div class="stage"><svg id="va-svg" viewBox="0 0 100 66" role="img" aria-label="En bild av uppgiften"></svg></div>
+        <div class="side">
+          <p class="question" id="va-q"></p>
+          <div id="va-kp"></div>
+          <p class="feedback" id="va-fb" aria-live="assertive"></p>
+          <button class="primary next" id="va-next" type="button" hidden>Nästa uppgift</button>
+        </div>
+      </div>
+      <div class="end" id="va-end"></div>
+    </section>
+
+    <!-- Station 6: shadows and similar triangles -->
+    <section class="screen" id="sk" hidden>
+      <h2>Skuggorna <span class="count" id="sk-count"></span></h2>
+      <div class="play" id="sk-play">
+        <div class="stage"><svg id="sk-svg" viewBox="0 0 100 64" role="img" aria-label="Två föremål och deras skuggor"></svg></div>
+        <div class="side">
+          <p class="question" id="sk-q"></p>
+          <label class="slider" id="sk-slide"><span>Skalfaktor <b id="sk-k">k = 1</b></span><input type="range" id="sk-range" min="1" max="8" step="0.1" value="1" aria-label="Skalfaktor"></label>
+          <div id="sk-kp"></div>
+          <p class="feedback" id="sk-fb" aria-live="assertive"></p>
+          <button class="primary next" id="sk-next" type="button" hidden>Nästa uppgift</button>
+        </div>
+      </div>
+      <div class="end" id="sk-end"></div>
+    </section>
+
+    <!-- The quiz -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Quiz <span class="count" id="quiz-count"></span></h2>
+      <div class="play" id="quiz-play">
+        <div class="side wide">
+          <p class="question" id="quiz-q"></p>
+          <div class="choices" id="quiz-choices"></div>
+          <p class="feedback" id="quiz-fb" aria-live="assertive"></p>
+          <button class="primary next" id="quiz-next" type="button" hidden>Nästa fråga</button>
+        </div>
+      </div>
+      <div class="end" id="quiz-end"></div>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <div class="card">
+        <h3>Vad appen tränar (Lgr22, matematik åk 7–9)</h3>
+        <ul class="lgr">
+          <li><b>MA.7-9.3.3</b> Geometriska satser och formler samt argumentation för deras giltighet. <em>Pythagoras sats, beviset med fyra trianglar och satsens omvändning (Kvadraterna, Saknad sida, Rätvinklig?).</em></li>
+          <li><b>MA.7-9.3.5</b> Likformighet och kongruens. <em>Skuggor och skalfaktor (Skuggorna, quizet).</em></li>
+          <li><b>MA.7-9.3.4</b> Skala vid förminskning och förstoring av två- och tredimensionella objekt. <em>Kartans skala och fågelvägen (Kartan).</em></li>
+          <li><b>MA.7-9.6.3</b> Enkla matematiska modeller och hur de kan användas i olika situationer. <em>Stegar, skärmar, drakar och genvägar (Stege och skärm).</em></li>
+        </ul>
+        <h3>I en lektion</h3>
+        <ol>
+          <li>Börja tillsammans i Kvadraterna: bygg 3-4-5 på tavlan och visa beviset med reglaget.</li>
+          <li>Eleverna arbetar två och två med Saknad sida, Rätvinklig? och Kartan – en omgång tar 5–8 minuter.</li>
+          <li>Avsluta med Stege och skärm eller quizet, och prata om vilka svar som var rimliga.</li>
+        </ol>
+        <p class="fine">Uppgifterna slumpas varje omgång. Efter ett fel visas en ledtråd, efter två fel hela uträkningen. Stjärnor sparas bara på enheten.</p>
+      </div>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
